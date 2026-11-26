@@ -5,32 +5,34 @@ const connectDB = require('./database/db');
 
 const eventRoutes = require('./event-routes/event-routes');
 
+const authRoutes = require('./event-routes/auth-routes')
+
 const cors = require('cors');
 
 const app = express();
 
-const path = require("path");
-
 const port = process.env.PORT || 1997;
-
-app.use(express.json());
-
-app.use(express.static(path.join(__dirname, "../dist/frontend/browser")));
-
-
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../dist/frontend/browser/index.html'));
-});
 
 
 app.use(cors()); 
 
-
-// Connect to the database
-connectDB();
+app.use(express.json());
 
 // Sample route
 app.use('/api/manageEvents', eventRoutes);
+
+app.use('/api/auth',authRoutes)
+
+
+// Connect to the database
+try{
+connectDB();
+
+}
+catch(error){
+console.error("MonogoDB connection failed");
+console.error(error)
+}
 
 
 // Start the server
