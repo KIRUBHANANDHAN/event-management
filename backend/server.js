@@ -35,6 +35,16 @@ console.error(error)
 }
 
 
+const authenticateUser = require('./middleware/auth-middleware');
+
+app.get('/api/auth/profile',authenticateUser,(req,res)=>{
+  res.status(200).json({
+    message:'Authenticated successfully',
+    user:req.user
+  })
+})
+
+
 // Start the server
 app.listen(port, () => {
   console.log(`Server is running on ${port}`);
