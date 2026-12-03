@@ -18,6 +18,12 @@ const authenticateUser = async (req, res, next) => {
             process.env.jwt_secret
         );
 
+        if(!decoded.sub){
+            return res.status(401).json({
+                message:'Invalid token payload'
+            })
+        }
+
         console.log('JWT verified successfully');
         console.log('Decoded user ID:', decoded.sub);
 

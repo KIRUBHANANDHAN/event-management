@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const {register, login} = require('../event-controller/authentication-controller');
-const {registerValidator, loginValidator} = require('../validators/auth-validator');
+const {registerValidator, loginValidator} = require('../validators/auth-validators');
 const {validationResult} = require('express-validator');
 
 router.post('/register',registerValidator,(req,res,next)=>{
