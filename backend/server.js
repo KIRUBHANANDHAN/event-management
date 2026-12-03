@@ -5,7 +5,9 @@ const connectDB = require('./database/db');
 
 const eventRoutes = require('./event-routes/event-routes');
 
-const authRoutes = require('./event-routes/auth-routes')
+const authRoutes = require('./event-routes/auth-routes');
+
+const authenticateUser = require('./middleware/auth-middleware');
 
 const cors = require('cors');
 
@@ -14,33 +16,29 @@ const app = express();
 const port = process.env.PORT || 1997;
 
 
-app.use(cors()); 
+app.use(cors());
 
 app.use(express.json());
 
-// Sample route
 app.use('/api/manageEvents', eventRoutes);
 
-app.use('/api/auth',authRoutes)
+app.use('/api/auth', authRoutes)
 
 
 // Connect to the database
-try{
-connectDB();
+try {
+  connectDB();
 
 }
-catch(error){
-console.error("MonogoDB connection failed");
-console.error(error)
+catch (error) {
+  console.error("MonogoDB connection failed");
+  console.error(error)
 }
 
-
-const authenticateUser = require('./middleware/auth-middleware');
-
-app.get('/api/auth/profile',authenticateUser,(req,res)=>{
+app.get('/api/auth/profile', authenticateUser, (req, res) => {
   res.status(200).json({
-    message:'Authenticated successfully',
-    user:req.user
+    message: 'Authenticated successfully',
+    user: req.user
   })
 })
 
