@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-event-list',
@@ -39,8 +40,9 @@ export class EventListComponent {
 
   constructor(
     private eventService: EventServiceService,
-    private router: Router
-  ) { }
+    private router: Router,
+    private authService : AuthService)
+   { }
 
   ngOnInit(): void {
     this.loadEvents();
@@ -97,5 +99,13 @@ export class EventListComponent {
       });
     }
   }
+
+
+
+
+logout(): void {
+  this.authService.logout();
+  this.router.navigate(['/login']);
+}
 
 }

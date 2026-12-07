@@ -20,6 +20,10 @@ app.use(cors());
 
 app.use(express.json());
 
+const dashboardRoutes = require('./event-routes/dashboard-routes');
+
+app.use('/api/dashboard', dashboardRoutes);
+
 app.use('/api/manageEvents', eventRoutes);
 
 app.use('/api/auth', authRoutes)

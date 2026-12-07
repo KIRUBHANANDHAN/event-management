@@ -18,4 +18,21 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
   }
+
+  getUserRole(): string | null {
+  const token = this.getToken();
+
+  if (!token) return null;
+
+  try {
+    const payload = token.split('.')[1];
+    const decodedPayload = JSON.parse(
+      atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+    );
+
+    return decodedPayload.role || null;
+  } catch {
+    return null;
+  }
+}
 }

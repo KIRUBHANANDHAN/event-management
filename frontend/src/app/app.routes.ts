@@ -1,13 +1,33 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth-guard.guard';
+import { adminGuard } from './guards/admin-guard.guard';
 
-export const routes: Routes = [ 
-    { path: '', redirectTo: 'add', pathMatch: 'full' },
+export const routes: Routes = [
+    { path: '', redirectTo: 'login', pathMatch: 'full' },
+    {
+        path: 'login',
+        loadComponent: () => import('./auth/login/login.component').then(m => m.LoginComponent)
+    },
     {
         path: 'add',
+        canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./event-crud/event-crud.component').then(m => m.EventCrudComponent)
     },
     {
         path: 'events',
+        canActivate: [authGuard],
         loadComponent: () => import('./event-list/event-list.component').then(m => m.EventListComponent)
+    },
+    {
+        path: 'admin-dashboard',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./dashboard/admin-dashboard/admin-dashboard.component')
+            .then(m => m.AdminDashboardComponent)
+    },
+    {
+        path: 'user-dashboard',
+        canActivate: [authGuard],
+        loadComponent: () => import('./dashboard/user-dashboard/user-dashboard.component')
+            .then(m => m.UserDashboardComponent)
     }
 ];
