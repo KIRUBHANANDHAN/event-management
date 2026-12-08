@@ -42,7 +42,8 @@ const login = async(req,res,next)=>{
     try{
         const {email,password} = req.body;
 
-        const user = await User.findOne({email:email.trim().toLowerCase()}).select('+password');
+        // const user = await User.findOne({email:email.trim().toLowerCase()}).select('+password');
+        const user = await User.findOne({ email }).select('+password');
 
         if(!user){
             return res.status(401).json({
@@ -62,7 +63,7 @@ const login = async(req,res,next)=>{
         },
         process.env.jwt_secret,
         {
-            expiresIn:process.env.expiresIn || '15m'
+            expiresIn:process.env.expiresIn || '1d'
         }
     
     );

@@ -1,16 +1,50 @@
 
+<div class="app-layout">
 
-<!-- <nav class="navbar">
-  <a routerLink="/events" routerLinkActive="active">Event List</a>
-  <a routerLink="/add" routerLinkActive="active">Add Event</a>
-</nav> -->
+  @if (isLoggedIn) {
+    <aside class="sidebar">
 
-<!-- <nav class="navbar">
-  <a routerLink="/events" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Event List</a>
-  <a routerLink="/add" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Add Event</a>
-</nav> -->
+      <div class="brand">
+        <span class="brand-icon">E</span>
+        <span>EventFlow</span>
+      </div>
 
+      <div class="user-info">
+        <p>Welcome back!</p>
+        <span>{{ userRole  }} Account</span>
+      </div>
 
-<!-- <hr>÷\ -->
+      <nav class="navigation">
 
-<router-outlet></router-outlet>
+        <a
+          [routerLink]="userRole === 'admin'
+            ? '/admin-dashboard'
+            : '/user-dashboard'"
+          routerLinkActive="active">
+          Dashboard
+        </a>
+
+        <a routerLink="/events" routerLinkActive="active">
+          View Events
+        </a>
+
+        @if (userRole === 'admin') {
+          <a routerLink="/add" routerLinkActive="active">
+            Add Event
+          </a>
+        }
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <button (click)="logout()">Logout</button>
+      </div>
+
+    </aside>
+  }
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

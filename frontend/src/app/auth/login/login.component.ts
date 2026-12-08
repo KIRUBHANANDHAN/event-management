@@ -44,7 +44,17 @@ export class LoginComponent {
       next: (response) => {
         this.authService.saveToken(response.token);
         this.isLoading = false;
-        this.router.navigate(['/events']);
+
+        const role = this.authService.getUserRole();
+
+        if (role === 'admin') {
+          this.router.navigate(['/admin-dashboard']);
+        } else if (role === 'user') {
+          this.router.navigate(['/user-dashboard']);
+        } else {
+          this.authService.logout();
+          this.errorMessage = 'Invalid user role. Please contact administrator.';
+        }
       },
       error: (error) => {
         this.isLoading = false;

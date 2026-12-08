@@ -6,6 +6,7 @@ const connectDB = require('./database/db');
 const eventRoutes = require('./event-routes/event-routes');
 
 const authRoutes = require('./event-routes/auth-routes');
+const bookingRoutes = require('./event-routes/booking-routes');
 
 const authenticateUser = require('./middleware/auth-middleware');
 
@@ -27,6 +28,8 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/manageEvents', eventRoutes);
 
 app.use('/api/auth', authRoutes)
+
+app.use('/api/bookings', bookingRoutes);
 
 
 // Connect to the database

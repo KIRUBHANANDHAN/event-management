@@ -1,0 +1,50 @@
+
+<div class="dashboard-container">
+
+  <h1>Admin Dashboard</h1>
+  <p>Welcome back! Here's your event overview.</p>
+
+  <div *ngIf="isLoading">
+    Loading dashboard...
+  </div>
+
+  <div *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="dashboardData">
+
+    <div class="stats-container">
+
+      <div class="stat-card">
+        <h3>Total Events</h3>
+        <h2>{{ dashboardData.totalEvents }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <h3>Upcoming Events</h3>
+        <h2>{{ dashboardData.upcomingEvents }}</h2>
+      </div>
+
+    </div>
+
+    <div class="recent-events">
+      <h2>Recently Added Events</h2>
+
+      <div *ngFor="let event of dashboardData.recentEvents"
+           class="event-card">
+
+        <h3>{{ event.title }}</h3>
+        <p>Location: {{ event.location }}</p>
+        <p>Date: {{ event.date | date:'mediumDate' }}</p>
+
+      </div>
+
+      <p *ngIf="dashboardData.recentEvents.length === 0">
+        No events available.
+      </p>
+    </div>
+
+  </div>
+
+</div>

@@ -21,13 +21,15 @@ export const routes: Routes = [
     {
         path: 'admin-dashboard',
         canActivate: [authGuard, adminGuard],
-        loadComponent: () => import('./dashboard/admin-dashboard/admin-dashboard.component')
-            .then(m => m.AdminDashboardComponent)
+        loadComponent: () =>
+            import('./dashboard/admin-dashboard/admin-dashboard.component')
+                .then(m => m.AdminDashboardComponent)
     },
     {
         path: 'user-dashboard',
         canActivate: [authGuard],
-        loadComponent: () => import('./dashboard/user-dashboard/user-dashboard.component')
-            .then(m => m.UserDashboardComponent)
+        loadComponent: () =>
+            import('./dashboard/user-dashboard/user-dashboard.component')
+                .then(m => m.UserDashboardComponent)
     }
 ];
