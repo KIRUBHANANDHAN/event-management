@@ -31,5 +31,14 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./dashboard/user-dashboard/user-dashboard.component')
                 .then(m => m.UserDashboardComponent)
+    },
+
+    {
+        path: 'my-bookings',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./booking/my-bookings/my-bookings.component')
+                .then(m => m.MyBookingsComponent)
     }
+
 ];

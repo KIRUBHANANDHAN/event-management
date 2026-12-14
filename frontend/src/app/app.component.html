@@ -1,46 +1,47 @@
-
 <div class="app-layout">
 
   @if (isLoggedIn) {
-    <aside class="sidebar">
+  <aside class="sidebar">
 
-      <div class="brand">
-        <span class="brand-icon">E</span>
-        <span>EventFlow</span>
-      </div>
+    <div class="brand">
+      <span class="brand-icon">E</span>
+      <span>EventFlow</span>
+    </div>
 
-      <div class="user-info">
-        <p>Welcome back!</p>
-        <span>{{ userRole  }} Account</span>
-      </div>
+    <div class="user-info">
+      <p>Welcome back!</p>
+      <span>{{ userRole }} Account</span>
+    </div>
 
-      <nav class="navigation">
+    <nav class="navigation">
 
-        <a
-          [routerLink]="userRole === 'admin'
+      <a [routerLink]="userRole === 'admin'
             ? '/admin-dashboard'
-            : '/user-dashboard'"
-          routerLinkActive="active">
-          Dashboard
-        </a>
+            : '/user-dashboard'" routerLinkActive="active">
+        Dashboard
+      </a>
 
-        <a routerLink="/events" routerLinkActive="active">
-          View Events
-        </a>
+      <a routerLink="/events" routerLinkActive="active">
+        View Events
+      </a>
 
-        @if (userRole === 'admin') {
-          <a routerLink="/add" routerLinkActive="active">
-            Add Event
-          </a>
-        }
+      <a routerLink="/my-bookings" routerLinkActive="active">
+        My Bookings
+      </a>
 
-      </nav>
+      @if (userRole === 'admin') {
+      <a routerLink="/add" routerLinkActive="active">
+        Add Event
+      </a>
+      }
 
-      <div class="sidebar-footer">
-        <button (click)="logout()">Logout</button>
-      </div>
+    </nav>
 
-    </aside>
+    <div class="sidebar-footer">
+      <button (click)="logout()">Logout</button>
+    </div>
+
+  </aside>
   }
 
   <main class="main-content">

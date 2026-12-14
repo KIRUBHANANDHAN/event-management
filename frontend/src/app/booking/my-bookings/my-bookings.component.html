@@ -1,0 +1,79 @@
+<div class="bookings-container">
+
+    <div class="page-header">
+        <div>
+            <h2>My Bookings</h2>
+            <p>Manage your event bookings</p>
+        </div>
+
+        <span class="booking-count">
+            {{ bookings.length }} Bookings
+        </span>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="message">
+        Loading your bookings...
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!isLoading && errorMessage" class="error-message">
+        {{ errorMessage }}
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!isLoading && !errorMessage && bookings.length === 0" class="empty-state">
+        <h3>No bookings found</h3>
+        <p>You haven't booked any events yet.</p>
+    </div>
+
+    <!-- Booking cards -->
+    <div class="booking-list" *ngIf="!isLoading && bookings.length > 0">
+
+        <div class="booking-card" *ngFor="let booking of bookings">
+
+            <div class="card-header">
+                <h3>{{ booking.event?.title || 'Event unavailable' }}</h3>
+
+                <span class="status" [ngClass]="booking.status">
+                    {{ booking.status | titlecase }}
+                </span>
+            </div>
+
+            <div class="event-details">
+                <p>
+                    <strong>Date:</strong>
+                    {{ booking.event?.date | date:'dd MMM yyyy' }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ booking.event?.location || 'N/A' }}
+                </p>
+
+                <p>
+                    <strong>Tickets:</strong>
+                    {{ booking.quantity }}
+                </p>
+
+                <p>
+                    <strong>Booked on:</strong>
+                    {{ booking.bookingDate | date:'dd MMM yyyy' }}
+                </p>
+            </div>
+
+            <div class="card-footer">
+                <button *ngIf="booking.status === 'confirmed'" class="cancel-btn" (click)="cancelBooking(booking._id)">
+                    Cancel Booking
+                </button>
+
+                <span *ngIf="booking.status === 'cancelled'" class="cancelled-text">
+                    Booking Cancelled
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
