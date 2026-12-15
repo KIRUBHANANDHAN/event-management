@@ -40,9 +40,18 @@ export class EventListComponent {
 
   constructor(
     private eventService: EventServiceService,
-    private router: Router,
-    private authService : AuthService)
+  private router: Router,
+  private authService: AuthService,
+  private http: HttpClient)
    { }
+
+   get isAdmin(): boolean {
+  return this.authService.getUserRole() === 'admin';
+}
+
+get isUser(): boolean {
+  return this.authService.getUserRole() === 'user';
+}
 
   ngOnInit(): void {
     this.loadEvents();
@@ -100,12 +109,60 @@ export class EventListComponent {
     }
   }
 
-
-
-
 logout(): void {
   this.authService.logout();
   this.router.navigate(['/login']);
 }
+
+
+
+bookEvent(event: any): void {
+
+  const quantityInput = window.prompt(
+    `How many tickets do you want to book for ${event.title}?`,
+    '1'
+  );
+
+  // User clicked Cancel
+  if (quantityInput === null) {
+    return;
+  }
+
+  const quantity = Number(quantityInput);
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    alert('Please enter a valid ticket quantity.');
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Confirm booking of ${quantity} ticket(s) for ${event.title}?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.http.post<any>(
+    'http://localhost:1997/api/bookings/create',
+    {
+      eventId: event._id,
+      quantity: quantity
+    }
+  ).subscribe({
+    next: (response) => {
+      alert(response.message || 'Booking successful!');
+      this.router.navigate(['/my-bookings']);
+    },
+    error: (error) => {
+      console.error('Booking error:', error);
+
+      alert(
+        error.error?.message || 'Unable to book this event.'
+      );
+    }
+  });
+}
+
 
 }

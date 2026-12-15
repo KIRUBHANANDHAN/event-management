@@ -32,6 +32,17 @@ app.use('/api/auth', authRoutes)
 app.use('/api/bookings', bookingRoutes);
 
 
+const transporter = require('./config/email-config');
+
+transporter.verify((error, success) => {
+    if (error) {
+        console.log('Email configuration failed:', error);
+    } else {
+        console.log('Email server is ready');
+    }
+});
+
+
 // Connect to the database
 try {
   connectDB();

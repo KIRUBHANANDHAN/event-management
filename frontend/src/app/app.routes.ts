@@ -39,6 +39,20 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./booking/my-bookings/my-bookings.component')
                 .then(m => m.MyBookingsComponent)
-    }
+    },
+
+    {
+        path: 'reset-password/:token',
+        loadComponent: () =>
+            import('./auth/reset-password/reset-password.component')
+                .then(m => m.ResetPasswordComponent)
+    },
+
+    {
+        path: 'forgot-password',
+        loadComponent: () =>
+            import('./auth/forgot-password/forgot-password.component')
+                .then(m => m.ForgotPasswordComponent)
+    },
 
 ];

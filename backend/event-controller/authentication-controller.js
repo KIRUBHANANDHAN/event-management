@@ -2,6 +2,9 @@ const User = require('../models/user-model');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const crypto = require('crypto');
+const transporter = require('../config/email-config');
+
 
 const register = async(req,res,next)=>{
     try{
@@ -84,5 +87,119 @@ const login = async(req,res,next)=>{
 }
 
 
+const forgotPassword = async (req, res, next) => {
+    try {
+        const { email } = req.body;
 
-module.exports = { register, login }
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        // Do not reveal whether an account exists
+        const responseMessage =
+            'If an account exists with this email, a password reset link will be sent.';
+
+        if (!user) {
+            return res.status(200).json({
+                message: responseMessage
+            });
+        }
+
+        // Generate secure random token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+
+        // Hash token before storing in database
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(resetToken)
+            .digest('hex');
+
+        user.resetPasswordToken = hashedToken;
+
+        // Token expires in 15 minutes
+        user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+
+        await user.save();
+
+        // Generate reset link
+        const resetLink =
+            `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: user.email,
+            subject: 'VenueGuard - Password Reset',
+            html: `
+                <h2>Password Reset Request</h2>
+                <p>You requested a password reset.</p>
+                <p>Click the link below to reset your password:</p>
+                <a href="${resetLink}">Reset Password</a>
+                <p>This link expires in 15 minutes.</p>
+                <p>If you did not request this, ignore this email.</p>
+            `
+        });
+
+        return res.status(200).json({
+            message: responseMessage
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+const resetPassword = async (req, res, next) => {
+    try {
+        const { token } = req.params;
+        const { password } = req.body;
+
+        if (!password || password.length < 8) {
+            return res.status(400).json({
+                message: 'Password must contain at least 8 characters'
+            });
+        }
+
+        // Hash the token received from the email link
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        // Find user with valid, unexpired token
+        const user = await User.findOne({
+            resetPasswordToken: hashedToken,
+            resetPasswordExpires: { $gt: Date.now() }
+        }).select('+resetPasswordToken +resetPasswordExpires');
+
+        if (!user) {
+            return res.status(400).json({
+                message: 'Invalid or expired reset link'
+            });
+        }
+
+        // Hash new password
+        user.password = await bcrypt.hash(password, 12);
+
+        // Clear reset token after successful reset
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpires = undefined;
+
+        await user.save();
+
+        return res.status(200).json({
+            message: 'Password reset successful. Please login with your new password.'
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+
+
+
+module.exports = { register, login , forgotPassword , resetPassword}
