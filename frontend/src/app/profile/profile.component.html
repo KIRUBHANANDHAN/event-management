@@ -1,0 +1,99 @@
+
+<div class="profile-container">
+
+  <h2>My Profile</h2>
+
+  <div *ngIf="isLoading">
+    Loading profile...
+  </div>
+
+  <div *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="profile && !isLoading" class="profile-card">
+
+    <div class="profile-avatar">
+      {{ profile.name.charAt(0) | uppercase }}
+    </div>
+
+    <h3>{{ profile.name }}</h3>
+    <p class="role">{{ profile.role | titlecase }} Account</p>
+
+    <!-- View Mode -->
+    <div *ngIf="!isEditMode">
+
+      <div class="profile-details">
+
+        <div class="detail">
+          <label>Full Name</label>
+          <p>{{ profile.name }}</p>
+        </div>
+
+        <div class="detail">
+          <label>Email Address</label>
+          <p>{{ profile.email }}</p>
+        </div>
+
+        <div class="detail">
+          <label>Account Role</label>
+          <p>{{ profile.role | titlecase }}</p>
+        </div>
+
+        <div class="detail">
+          <label>Member Since</label>
+          <p>{{ profile.createdAt | date:'longDate' }}</p>
+        </div>
+
+      </div>
+
+      <button class="edit-btn" (click)="enableEdit()">
+        Edit Profile
+      </button>
+
+    </div>
+
+    <!-- Edit Mode -->
+    <div *ngIf="isEditMode" class="edit-form">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input
+          type="text"
+          [(ngModel)]="editProfile.name"
+          placeholder="Enter your name">
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input
+          type="email"
+          [(ngModel)]="editProfile.email"
+          placeholder="Enter your email">
+      </div>
+
+      <div class="form-actions">
+        <button
+          class="save-btn"
+          [disabled]="isSaving"
+          (click)="updateProfile()">
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+
+        <button
+          class="cancel-btn"
+          [disabled]="isSaving"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

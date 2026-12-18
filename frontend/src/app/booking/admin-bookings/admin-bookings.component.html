@@ -1,0 +1,102 @@
+<div class="admin-bookings-container">
+
+    <div class="page-header">
+        <h1>Booking Management</h1>
+        <p>View and manage all event bookings.</p>
+    </div>
+
+    <div *ngIf="isLoading" class="loading">
+        Loading bookings...
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+
+        <!-- Summary Cards -->
+        <div class="stats-container">
+
+            <div class="stat-card">
+                <h3>Total Bookings</h3>
+                <h2>{{ totalBookings }}</h2>
+            </div>
+
+            <div class="stat-card confirmed">
+                <h3>Confirmed</h3>
+                <h2>{{ confirmedBookings }}</h2>
+            </div>
+
+            <div class="stat-card cancelled">
+                <h3>Cancelled</h3>
+                <h2>{{ cancelledBookings }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="table-container">
+
+            <div class="table-container">
+
+                <div class="table-header">
+                    <h2>All Bookings</h2>
+
+                    <select [(ngModel)]="selectedStatus">
+                        <option value="all">All Bookings</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <table *ngIf="bookings.length > 0; else noBookings">
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Event</th>
+                            <th>Location</th>
+                            <th>Tickets</th>
+                            <th>Booking Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr *ngFor="let booking of bookings">
+
+                            <td>{{ booking.user?.name || 'N/A' }}</td>
+
+                            <td>{{ booking.user?.email || 'N/A' }}</td>
+
+                            <td>{{ booking.event?.title || 'Event unavailable' }}</td>
+
+                            <td>{{ booking.event?.location || 'N/A' }}</td>
+
+                            <td>{{ booking.quantity }}</td>
+
+                            <td>{{ booking.bookingDate | date:'mediumDate' }}</td>
+
+                            <td>
+                                <span class="status-badge" [ngClass]="booking.status">
+                                    {{ booking.status | titlecase }}
+                                </span>
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+                <ng-template #noBookings>
+                    <p class="empty-message">No bookings available.</p>
+                </ng-template>
+
+            </div>
+            </div>
+
+    </ng-container>
+
+</div>

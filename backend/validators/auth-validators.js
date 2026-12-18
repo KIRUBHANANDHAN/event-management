@@ -30,7 +30,20 @@ const loginValidator = [
 
 ];
 
+const updateProfileValidator = [
+    body('name')
+        .trim()
+        .notEmpty()
+        .withMessage('Name is required'),
+
+    body('email')
+        .trim()
+        .isEmail()
+        .withMessage('Enter a valid email')
+];
+
 module.exports = {
     registerValidator,
-    loginValidator
+    loginValidator,
+    updateProfileValidator
 };

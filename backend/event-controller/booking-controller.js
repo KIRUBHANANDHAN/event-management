@@ -146,6 +146,30 @@ const cancelBooking = async (req, res) => {
     }
 };
 
+// Admin: Get all bookings
+const getAllBookings = async (req, res) => {
+    try {
+        const bookings = await Booking.find()
+            .populate('user', 'name email')
+            .populate('event', 'title date location')
+            .sort({ bookingDate: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: bookings.length,
+            data: bookings
+        });
+
+    } catch (error) {
+        console.error('Get all bookings error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to fetch all bookings'
+        });
+    }
+};
 
 
-module.exports = { createBooking,getMyBookings,cancelBooking };
+
+module.exports = { createBooking,getMyBookings,cancelBooking,getAllBookings };

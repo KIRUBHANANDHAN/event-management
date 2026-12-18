@@ -55,4 +55,20 @@ export const routes: Routes = [
                 .then(m => m.ForgotPasswordComponent)
     },
 
+    {
+        path: 'admin-bookings',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () =>
+            import('./booking/admin-bookings/admin-bookings.component')
+                .then(m => m.AdminBookingsComponent)
+    },
+
+    {
+        path: 'profile',
+        canActivate: [authGuard],
+        loadComponent: () =>
+            import('./profile/profile.component')
+                .then(m => m.ProfileComponent)
+    }
+
 ];

@@ -199,7 +199,79 @@ const resetPassword = async (req, res, next) => {
 };
 
 
+const getProfile = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user._id)
+            .select('name email role createdAt');
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            data: user
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+const updateProfile = async (req, res, next) => {
+    try {
+        const { name, email } = req.body;
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Check whether another user already uses this email
+        const existingUser = await User.findOne({
+            email: normalizedEmail,
+            _id: { $ne: req.user._id }
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                success: false,
+                message: 'Email is already registered'
+            });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.user._id,
+            {
+                name: name.trim(),
+                email: normalizedEmail
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        ).select('name email role createdAt');
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Profile updated successfully',
+            data: user
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 
 
 
-module.exports = { register, login , forgotPassword , resetPassword}
+
+module.exports = { register, login , forgotPassword , resetPassword , getProfile , updateProfile} 

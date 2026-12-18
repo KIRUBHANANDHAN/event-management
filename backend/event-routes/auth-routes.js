@@ -1,9 +1,13 @@
 const express = require('express');
 const router = express.Router();
 
-const {register, login ,forgotPassword , resetPassword} = require('../event-controller/authentication-controller');
-const {registerValidator, loginValidator} = require('../validators/auth-validators');
+const {register, login ,forgotPassword , resetPassword , getProfile , updateProfile} = require('../event-controller/authentication-controller');
+
+const authenticateUser  = require('../middleware/auth-middleware');
+
+const {registerValidator, loginValidator , updateProfileValidator} = require('../validators/auth-validators');
 const {validationResult} = require('express-validator');
+
 
 router.post('/register',registerValidator,(req,res,next)=>{
     const errors = validationResult(req);
@@ -38,5 +42,25 @@ router.post('/forgot-password', async (req, res, next) => {
 }, forgotPassword);
 
 router.post('/reset-password/:token', resetPassword);
+
+router.get('/profile', authenticateUser, getProfile);
+
+router.put(
+    '/profile',
+    authenticateUser,
+    updateProfileValidator,
+    (req, res, next) => {
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                errors: errors.array()
+            });
+        }
+
+        next();
+    },
+    updateProfile
+);
 
 module.exports = router;

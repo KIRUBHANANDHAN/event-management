@@ -8,7 +8,8 @@ const authorizeRoles = require('../middleware/role-middleware');
 const {
     createBooking,
     getMyBookings,
-    cancelBooking
+    cancelBooking,
+    getAllBookings
 } = require('../event-controller/booking-controller');
 
 // Create booking
@@ -33,6 +34,13 @@ router.patch(
     authenticateUser,
     authorizeRoles('user'),
     cancelBooking
+);
+
+router.get(
+    '/all',
+    authenticateUser,
+    authorizeRoles('admin'),
+    getAllBookings
 );
 
 module.exports = router;

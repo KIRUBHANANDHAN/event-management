@@ -25,9 +25,21 @@
         View Events
       </a>
 
-      <a routerLink="/my-bookings" routerLinkActive="active">
-        My Bookings
-      </a>
+      <a routerLink="/profile" routerLinkActive="active">
+  My Profile
+</a>
+
+     @if (userRole === 'user') {
+  <a routerLink="/my-bookings" routerLinkActive="active">
+    My Bookings
+  </a>
+}
+
+@if (userRole === 'admin') {
+  <a routerLink="/admin-bookings" routerLinkActive="active">
+    Admin Bookings
+  </a>
+}
 
       @if (userRole === 'admin') {
       <a routerLink="/add" routerLinkActive="active">
@@ -49,3 +61,6 @@
   </main>
 
 </div>
+
+
+
