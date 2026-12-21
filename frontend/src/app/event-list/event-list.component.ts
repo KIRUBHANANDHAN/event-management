@@ -1,3 +1,4 @@
+
 import { Component } from '@angular/core';
 import { EventServiceService } from '../../services/event-service.service';
 import { CommonModule } from '@angular/common';
@@ -10,6 +11,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-event-list',
@@ -30,7 +32,6 @@ import { AuthService } from '../../services/auth.service';
 export class EventListComponent {
 
   events: any[] = [];
-
   paginatedEvents: any[] = [];
 
   pageSize = 2;
@@ -40,18 +41,18 @@ export class EventListComponent {
 
   constructor(
     private eventService: EventServiceService,
-  private router: Router,
-  private authService: AuthService,
-  private http: HttpClient)
-   { }
+    private router: Router,
+    private authService: AuthService,
+    private http: HttpClient
+  ) {}
 
-   get isAdmin(): boolean {
-  return this.authService.getUserRole() === 'admin';
-}
+  get isAdmin(): boolean {
+    return this.authService.getUserRole() === 'admin';
+  }
 
-get isUser(): boolean {
-  return this.authService.getUserRole() === 'user';
-}
+  get isUser(): boolean {
+    return this.authService.getUserRole() === 'user';
+  }
 
   ngOnInit(): void {
     this.loadEvents();
@@ -64,23 +65,19 @@ get isUser(): boolean {
       event.location.toLowerCase().includes(term)
     );
 
-    this.currentPage = 0; 
+    this.currentPage = 0;
     this.updatePaginatedEvents();
   }
 
   loadEvents() {
-
     this.eventService.getEvents().subscribe((res: any) => {
       console.log('events list', res);
       if (res.success && res.data) {
         this.events = res.data;
-        //on add,listing all data
-         this.filteredEvents = [...this.events];
+        this.filteredEvents = [...this.events];
       }
       this.updatePaginatedEvents();
-
     });
-
   }
 
   onPageChange(event: PageEvent) {
@@ -95,9 +92,7 @@ get isUser(): boolean {
     this.paginatedEvents = this.filteredEvents.slice(startIndex, endIndex);
   }
 
-
   onEdit(event: any) {
-
     this.router.navigate(['/add'], { state: { id: event } });
   }
 
@@ -109,60 +104,55 @@ get isUser(): boolean {
     }
   }
 
-logout(): void {
-  this.authService.logout();
-  this.router.navigate(['/login']);
-}
-
-
-
-bookEvent(event: any): void {
-
-  const quantityInput = window.prompt(
-    `How many tickets do you want to book for ${event.title}?`,
-    '1'
-  );
-
-  // User clicked Cancel
-  if (quantityInput === null) {
-    return;
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 
-  const quantity = Number(quantityInput);
+  bookEvent(event: any): void {
 
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    alert('Please enter a valid ticket quantity.');
-    return;
-  }
+    const quantityInput = window.prompt(
+      `How many tickets do you want to book for ${event.title}?`,
+      '1'
+    );
 
-  const confirmed = window.confirm(
-    `Confirm booking of ${quantity} ticket(s) for ${event.title}?`
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-  this.http.post<any>(
-    'http://localhost:1997/api/bookings/create',
-    {
-      eventId: event._id,
-      quantity: quantity
+    if (quantityInput === null) {
+      return;
     }
-  ).subscribe({
-    next: (response) => {
-      alert(response.message || 'Booking successful!');
-      this.router.navigate(['/my-bookings']);
-    },
-    error: (error) => {
-      console.error('Booking error:', error);
 
-      alert(
-        error.error?.message || 'Unable to book this event.'
-      );
+    const quantity = Number(quantityInput);
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      alert('Please enter a valid ticket quantity.');
+      return;
     }
-  });
-}
 
+    const confirmed = window.confirm(
+      `Confirm booking of ${quantity} ticket(s) for ${event.title}?`
+    );
 
+    if (!confirmed) {
+      return;
+    }
+
+    this.http.post<any>(
+      `${environment.apiUrl}/bookings/create`,
+      {
+        eventId: event._id,
+        quantity: quantity
+      }
+    ).subscribe({
+      next: (response) => {
+        alert(response.message || 'Booking successful!');
+        this.router.navigate(['/my-bookings']);
+      },
+      error: (error) => {
+        console.error('Booking error:', error);
+
+        alert(
+          error.error?.message || 'Unable to book this event.'
+        );
+      }
+    });
+  }
 }

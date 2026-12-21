@@ -4,6 +4,7 @@ import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -13,7 +14,6 @@ import { AuthService } from '../../../services/auth.service';
   styleUrl: './login.component.scss'
 })
 export class LoginComponent {
-
 
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
@@ -38,7 +38,7 @@ export class LoginComponent {
     this.errorMessage = '';
 
     this.http.post<any>(
-      'http://localhost:1997/api/auth/login',
+      `${environment.apiUrl}/auth/login`,
       this.loginForm.getRawValue()
     ).subscribe({
       next: (response) => {
@@ -64,5 +64,3 @@ export class LoginComponent {
     });
   }
 }
-
-

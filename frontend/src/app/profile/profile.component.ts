@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-profile',
@@ -42,7 +43,7 @@ export class ProfileComponent implements OnInit {
   }
 
   loadProfile(): void {
-    this.http.get<any>('http://localhost:1997/api/auth/profile')
+    this.http.get<any>(`${environment.apiUrl}/auth/profile`)
       .subscribe({
         next: (response) => {
           this.profile = response.data;
@@ -78,7 +79,7 @@ export class ProfileComponent implements OnInit {
     this.successMessage = '';
 
     this.http.put<any>(
-      'http://localhost:1997/api/auth/profile',
+      `${environment.apiUrl}/auth/profile`,
       this.editProfile
     ).subscribe({
       next: (response) => {
@@ -100,62 +101,62 @@ export class ProfileComponent implements OnInit {
 
   changePassword(): void {
 
-  this.errorMessage = '';
-  this.successMessage = '';
+    this.errorMessage = '';
+    this.successMessage = '';
 
-  if (
-    !this.passwordData.currentPassword ||
-    !this.passwordData.newPassword ||
-    !this.passwordData.confirmPassword
-  ) {
-    this.errorMessage = 'All password fields are required.';
-    return;
-  }
-
-  if (this.passwordData.newPassword.length < 8) {
-    this.errorMessage = 'New password must contain at least 8 characters.';
-    return;
-  }
-
-  if (this.passwordData.newPassword !== this.passwordData.confirmPassword) {
-    this.errorMessage = 'New password and confirm password do not match.';
-    return;
-  }
-
-  this.isChangingPassword = true;
-
-  const payload = {
-    currentPassword: this.passwordData.currentPassword,
-    newPassword: this.passwordData.newPassword
-  };
-
-  this.http.patch<any>(
-    'http://localhost:1997/api/auth/change-password',
-    payload
-  ).subscribe({
-    next: (response) => {
-      this.successMessage = response.message;
-      this.isChangingPassword = false;
-      this.showPasswordForm = false;
-
-      this.passwordData = {
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
-      };
-    },
-    error: (error) => {
-      this.errorMessage =
-        error.error?.message || 'Unable to change password.';
-
-      this.isChangingPassword = false;
+    if (
+      !this.passwordData.currentPassword ||
+      !this.passwordData.newPassword ||
+      !this.passwordData.confirmPassword
+    ) {
+      this.errorMessage = 'All password fields are required.';
+      return;
     }
-  });
-}
 
-togglePasswordForm(): void {
-  this.showPasswordForm = !this.showPasswordForm;
-  this.errorMessage = '';
-  this.successMessage = '';
-}
+    if (this.passwordData.newPassword.length < 8) {
+      this.errorMessage = 'New password must contain at least 8 characters.';
+      return;
+    }
+
+    if (this.passwordData.newPassword !== this.passwordData.confirmPassword) {
+      this.errorMessage = 'New password and confirm password do not match.';
+      return;
+    }
+
+    this.isChangingPassword = true;
+
+    const payload = {
+      currentPassword: this.passwordData.currentPassword,
+      newPassword: this.passwordData.newPassword
+    };
+
+    this.http.patch<any>(
+      `${environment.apiUrl}/auth/change-password`,
+      payload
+    ).subscribe({
+      next: (response) => {
+        this.successMessage = response.message;
+        this.isChangingPassword = false;
+        this.showPasswordForm = false;
+
+        this.passwordData = {
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: ''
+        };
+      },
+      error: (error) => {
+        this.errorMessage =
+          error.error?.message || 'Unable to change password.';
+
+        this.isChangingPassword = false;
+      }
+    });
+  }
+
+  togglePasswordForm(): void {
+    this.showPasswordForm = !this.showPasswordForm;
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
 }

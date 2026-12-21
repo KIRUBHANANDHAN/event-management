@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
+
 
 @Component({
   selector: 'app-reset-password',
@@ -47,7 +49,7 @@ export class ResetPasswordComponent {
     this.loading = true;
 
     this.http.post<any>(
-      `http://localhost:1997/api/auth/reset-password/${this.token}`,
+      `${environment.apiUrl}/auth/reset-password/${this.token}`,
       { password: this.password }
     ).subscribe({
       next: (response) => {

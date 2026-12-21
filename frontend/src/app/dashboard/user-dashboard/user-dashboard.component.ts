@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-user-dashboard',
@@ -26,7 +27,7 @@ export class UserDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.http.get<any>(
-      'http://localhost:1997/api/dashboard/user'
+      `${environment.apiUrl}/dashboard/user`
     ).subscribe({
       next: (response) => {
         if (response.success) {

@@ -2,6 +2,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-my-bookings',
@@ -27,7 +28,7 @@ export class MyBookingsComponent implements OnInit {
     this.errorMessage = '';
 
     this.http.get<any>(
-      'http://localhost:1997/api/bookings/my-bookings'
+      `${environment.apiUrl}/bookings/my-bookings`
     ).subscribe({
       next: (response) => {
         this.bookings = response.data || [];
@@ -41,42 +42,39 @@ export class MyBookingsComponent implements OnInit {
     });
   }
 
+  cancelBooking(bookingId: string): void {
 
-cancelBooking(bookingId: string): void {
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this booking?'
+    );
 
-  const confirmed = window.confirm(
-    'Are you sure you want to cancel this booking?'
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-  this.http.patch<any>(
-    `http://localhost:1997/api/bookings/cancel/${bookingId}`,
-    {}
-  ).subscribe({
-    next: (response) => {
-
-      if (response.success) {
-        // Update booking status immediately
-        this.bookings = this.bookings.map(booking =>
-          booking._id === bookingId
-            ? { ...booking, status: 'cancelled' }
-            : booking
-        );
-
-      }
-
-    },
-    error: (error) => {
-      console.error('Cancel booking error:', error);
-
-      alert(
-        error.error?.message || 'Unable to cancel booking.'
-      );
+    if (!confirmed) {
+      return;
     }
-  });
-}
+
+    this.http.patch<any>(
+      `${environment.apiUrl}/bookings/cancel/${bookingId}`,
+      {}
+    ).subscribe({
+      next: (response) => {
+
+        if (response.success) {
+          this.bookings = this.bookings.map(booking =>
+            booking._id === bookingId
+              ? { ...booking, status: 'cancelled' }
+              : booking
+          );
+        }
+
+      },
+      error: (error) => {
+        console.error('Cancel booking error:', error);
+
+        alert(
+          error.error?.message || 'Unable to cancel booking.'
+        );
+      }
+    });
+  }
 
 }

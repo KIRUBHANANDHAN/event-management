@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-forgot-password',
@@ -37,7 +38,7 @@ export class ForgotPasswordComponent {
     this.errorMessage = '';
 
     this.http.post<any>(
-      'http://localhost:1997/api/auth/forgot-password',
+      `${environment.apiUrl}/auth/forgot-password`,
       this.forgotPasswordForm.getRawValue()
     ).subscribe({
       next: (response) => {

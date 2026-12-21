@@ -1,12 +1,14 @@
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-admin-bookings',
   standalone: true,
-  imports: [CommonModule,FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin-bookings.component.html',
   styleUrl: './admin-bookings.component.scss'
 })
@@ -31,7 +33,7 @@ export class AdminBookingsComponent implements OnInit {
     this.errorMessage = '';
 
     this.http.get<any>(
-      'http://localhost:1997/api/bookings/all'
+      `${environment.apiUrl}/bookings/all`
     ).subscribe({
       next: (response) => {
         this.bookings = response.data;
@@ -60,13 +62,13 @@ export class AdminBookingsComponent implements OnInit {
 
   selectedStatus = 'all';
 
-get filteredBookings() {
-  if (this.selectedStatus === 'all') {
-    return this.bookings;
-  }
+  get filteredBookings() {
+    if (this.selectedStatus === 'all') {
+      return this.bookings;
+    }
 
-  return this.bookings.filter(
-    booking => booking.status === this.selectedStatus
-  );
-}
+    return this.bookings.filter(
+      booking => booking.status === this.selectedStatus
+    );
+  }
 }

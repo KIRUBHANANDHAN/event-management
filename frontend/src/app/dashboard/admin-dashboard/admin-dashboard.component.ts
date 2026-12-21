@@ -2,6 +2,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -24,7 +25,7 @@ export class AdminDashboardComponent implements OnInit {
 
   loadDashboard(): void {
     this.http.get<any>(
-      'http://localhost:1997/api/dashboard/admin'
+      `${environment.apiUrl}/dashboard/admin`
     ).subscribe({
       next: (response) => {
         if (response.success) {
