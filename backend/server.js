@@ -10,6 +10,8 @@ const bookingRoutes = require('./event-routes/booking-routes');
 
 const authenticateUser = require('./middleware/auth-middleware');
 
+const { connectRedis } = require('./config/redis');
+
 const cors = require('cors');
 
 const app = express();
@@ -44,14 +46,36 @@ transporter.verify((error, success) => {
 
 
 // Connect to the database
-try {
-  connectDB();
+// try {
+//   connectDB();
 
-}
-catch (error) {
-  console.error("MonogoDB connection failed");
-  console.error(error)
-}
+// }
+// catch (error) {
+//   console.error("MonogoDB connection failed");
+//   console.error(error)
+// }
+
+
+// Connect to MongoDB and Redis, then start the server
+const startServer = async () => {
+    try {
+        await connectDB();
+        console.log('MongoDB connected successfully');
+
+        await connectRedis();
+
+        app.listen(port, () => {
+            console.log(`Server is running on ${port}`);
+        });
+
+    } catch (error) {
+        console.error('Server startup failed:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
+
 
 app.get('/api/auth/profile', authenticateUser, (req, res) => {
   res.status(200).json({
@@ -61,7 +85,7 @@ app.get('/api/auth/profile', authenticateUser, (req, res) => {
 })
 
 
-// Start the server
-app.listen(port, () => {
-  console.log(`Server is running on ${port}`);
-});
+// // Start the server
+// app.listen(port, () => {
+//   console.log(`Server is running on ${port}`);
+// });

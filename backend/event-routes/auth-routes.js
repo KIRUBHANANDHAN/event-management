@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const {register, login ,forgotPassword , resetPassword , getProfile , updateProfile} = require('../event-controller/authentication-controller');
+const {register, login ,forgotPassword , resetPassword , getProfile , updateProfile , changePassword} = require('../event-controller/authentication-controller');
 
 const authenticateUser  = require('../middleware/auth-middleware');
 
@@ -61,6 +61,12 @@ router.put(
         next();
     },
     updateProfile
+);
+
+router.patch(
+    '/change-password',
+    authenticateUser,
+    changePassword
 );
 
 module.exports = router;

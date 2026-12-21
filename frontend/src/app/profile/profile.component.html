@@ -94,6 +94,59 @@
 
     </div>
 
+
+<!-- Change Password Section -->
+
+<div class="password-section">
+
+  <button
+    type="button"
+    class="password-toggle-btn"
+    (click)="togglePasswordForm()">
+    {{ showPasswordForm ? 'Cancel Password Change' : 'Change Password' }}
+  </button>
+
+  <div *ngIf="showPasswordForm" class="password-form">
+
+    <h3>Change Password</h3>
+
+    <div class="form-group">
+      <label>Current Password</label>
+      <input
+        type="password"
+        [(ngModel)]="passwordData.currentPassword"
+        placeholder="Enter current password">
+    </div>
+
+    <div class="form-group">
+      <label>New Password</label>
+      <input
+        type="password"
+        [(ngModel)]="passwordData.newPassword"
+        placeholder="Enter new password">
+    </div>
+
+    <div class="form-group">
+      <label>Confirm New Password</label>
+      <input
+        type="password"
+        [(ngModel)]="passwordData.confirmPassword"
+        placeholder="Confirm new password">
+    </div>
+
+    <button
+      type="button"
+      class="save-btn"
+      [disabled]="isChangingPassword"
+      (click)="changePassword()">
+      {{ isChangingPassword ? 'Updating...' : 'Update Password' }}
+    </button>
+
+  </div>
+
+</div>
+
+
   </div>
 
 </div>

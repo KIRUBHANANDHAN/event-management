@@ -33,7 +33,11 @@ const userSchema = new mongoose.Schema({
     resetPasswordExpires: {
         type: Date,
         select: false
-    }
+    },
+    passwordChangedAt: {
+    type: Date,
+    default: null
+}
 
 }, {
     timestamps: true

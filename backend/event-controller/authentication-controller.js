@@ -272,6 +272,65 @@ const updateProfile = async (req, res, next) => {
 };
 
 
+const changePassword = async (req, res, next) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Current password and new password are required'
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: 'New password must contain at least 8 characters'
+            });
+        }
+
+        const user = await User.findById(req.user._id)
+            .select('+password');
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            currentPassword,
+            user.password
+        );
+
+        if (!isPasswordValid) {
+            return res.status(400).json({
+                success: false,
+                message: 'Current password is incorrect'
+            });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 12);
+
+        // Record password change time
+        user.passwordChangedAt = new Date();
+        
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: 'Password changed successfully. Please login again.'
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 
 
-module.exports = { register, login , forgotPassword , resetPassword , getProfile , updateProfile} 
+
+
+
+module.exports = { register, login , forgotPassword , resetPassword , getProfile , updateProfile , changePassword} 
